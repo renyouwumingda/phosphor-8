@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071611">
+  <meta name="description" content="LUMEN · 磷火守夜 —— 一台完全离线运行的 PHOSPHOR-8 原创掌机游戏。">
+  <title>LUMEN · 磷火守夜 — PHOSPHOR-8</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="atmosphere" aria-hidden="true">
+    <span class="orb orb-a"></span>
+    <span class="orb orb-b"></span>
+    <span class="grid"></span>
+  </div>
+
+  <header class="topbar">
+    <a class="brandmark" href="#console" aria-label="LUMEN 磷火守夜，回到游戏机">
+      <svg class="mark" viewBox="0 0 44 44" aria-hidden="true">
+        <circle cx="22" cy="22" r="19.5" fill="none" stroke="currentColor" stroke-width="1"/>
+        <path d="M22 4.5 26 18l13.5 4L26 26l-4 13.5L18 26 4.5 22 18 18Z" fill="currentColor"/>
+        <circle cx="22" cy="22" r="4" fill="#0b2119"/>
+      </svg>
+      <span class="brandmark-name">PHOSPHOR<span>–8</span></span>
+      <span class="brandmark-div" aria-hidden="true"></span>
+      <span class="brandmark-sub">原创卡带实验室</span>
+    </a>
+    <div class="top-status">
+      <span class="status-dot" id="topDot" aria-hidden="true"></span>
+      <span id="topStatus">电源关闭 · OFF</span>
+    </div>
+  </header>
+
+  <main class="layout" id="console">
+    <section class="machine" aria-label="LUMEN 掌上游戏机">
+      <div class="machine-head">
+        <span>FIELD UNIT <b>LMN–160</b></span>
+        <span class="machine-head-mid">磷火守夜 · 特制机</span>
+        <span>VOL. <b>001</b></span>
+      </div>
+
+      <div class="shell" id="shell" data-palette="dmg">
+        <div class="shell-grain" aria-hidden="true"></div>
+
+        <div class="bezel">
+          <div class="bezel-caption">
+            <span>PHOSPHOR–8</span>
+            <span class="bezel-leds" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span>DOT MATRIX</span>
+          </div>
+          <div class="lcd-well">
+            <div class="screen" id="screen">
+              <canvas id="lcd" width="160" height="144" tabindex="-1"
+                      aria-label="LUMEN 游戏屏幕：160 × 144 点阵"></canvas>
+              <div class="lcd-scan" aria-hidden="true"></div>
+              <div class="lcd-glare" aria-hidden="true"></div>
+              <button class="power-gate" id="powerGate" type="button"
+                      aria-label="接通电源并开始运行 LUMEN">
+                <span class="gate-glyph" aria-hidden="true">
+                  <svg viewBox="0 0 32 32"><path d="M16 5.5v10M10 9.5a10 10 0 1 0 12 0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+                </span>
+                <span class="gate-kicker">STANDBY / 待机</span>
+                <span class="gate-title" id="gateTitle">接通电源</span>
+                <span class="gate-sub" id="gateSub">点击点亮屏幕 · 建议开启声音</span>
+              </button>
+            </div>
+            <div class="lcd-edge" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          </div>
+          <div class="bezel-foot">
+            <span>4.194 MHz</span>
+            <span>160 × 144 px</span>
+            <span>四声道实时合成</span>
+          </div>
+        </div>
+
+        <div class="deck">
+          <div class="dpad" role="group" aria-label="方向键：左右移动守夜人">
+            <span class="pad-ghost pad-up" aria-hidden="true"></span>
+            <span class="pad-ghost pad-down" aria-hidden="true"></span>
+            <button class="pad-btn pad-left" type="button" data-button="left" aria-label="向左移动，方向键左">
+              <span class="arrow" aria-hidden="true"></span>
+            </button>
+            <span class="pad-hub" aria-hidden="true"></span>
+            <button class="pad-btn pad-right" type="button" data-button="right" aria-label="向右移动，方向键右">
+              <span class="arrow" aria-hidden="true"></span>
+            </button>
+            <span class="pad-caption" aria-hidden="true">MOVE</span>
+          </div>
+
+          <div class="deck-center">
+            <div class="logo-emboss" aria-hidden="true"><span>LUMEN</span></div>
+            <div class="deck-actions">
+              <button class="hard-key" id="powerBtn" type="button" aria-label="电源开关">
+                <span class="hard-key-icon" aria-hidden="true"></span><span id="powerLabel">POWER</span>
+              </button>
+              <button class="hard-key" id="resetBtn" type="button" aria-label="复位游戏，保留电池存档">
+                <span class="hard-key-icon reset" aria-hidden="true"></span><span>RESET</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="action-cluster" role="group" aria-label="动作键">
+            <div class="round-wrap b-wrap">
+              <button class="round-btn" type="button" data-button="a" aria-label="A 键确认，键盘 Z 或 J"><span>A</span></button>
+              <small>确认 · Z</small>
+            </div>
+            <div class="round-wrap start-wrap">
+              <button class="round-btn start" type="button" data-button="start" aria-label="START 开始或暂停，回车键"><span>START</span></button>
+              <small>开始 / 暂停 · ↵</small>
+            </div>
+          </div>
+        </div>
+
+        <div class="shell-foot">
+          <p class="manual-line"><span class="tiny-dot"></span>把灯光带过夜，别让沼泽暗下去。</p>
+          <div class="speaker" aria-hidden="true">
+            <i></i><i></i><i></i><i></i><i></i><i></i>
+          </div>
+        </div>
+      </div>
+      <div class="machine-shadow-note">触屏可直接点按机身按键 · 键盘同样有效</div>
+    </section>
+
+    <aside class="field-notes" aria-label="游戏介绍与实时读数">
+      <div class="eyebrow">
+        <span>原创掌机游戏</span><span class="rule" aria-hidden="true"></span><span>PHOSPHOR–8 / 001</span>
+      </div>
+      <h1>LUMEN</h1>
+      <p class="latin-title">KEEPER <span>of the</span> MARSH</p>
+      <p class="lede">
+        入夜以后，沼泽只剩两种光：月亮，和你手里的灯。<br>
+        接住坠落的萤火，把它们的光带回灯里；别让三滴油都冷掉。
+      </p>
+
+      <section class="telemetry" id="telemetry" data-state="off" aria-label="实时游戏读数">
+        <header class="tele-head">
+          <div>
+            <span class="tele-kicker">FIELD READOUT</span>
+            <h2>守夜读数</h2>
+          </div>
+          <div class="tele-status"><span class="live-dot" aria-hidden="true"></span><span id="playStatus">等待通电</span></div>
+        </header>
+
+        <div class="tele-main">
+          <div class="metric">
+            <span class="metric-label">夜次 <em>NIGHT</em></span>
+            <strong id="tNight">—</strong>
+          </div>
+          <div class="metric">
+            <span class="metric-label">分数 <em>SCORE</em></span>
+            <strong id="tScore">—</strong>
+          </div>
+          <div class="metric">
+            <span class="metric-label">最高 <em>BEST</em></span>
+            <strong id="tBest">—</strong>
+          </div>
+          <div class="metric">
+            <span class="metric-label">灯油 <em>OIL</em></span>
+            <strong class="oil" id="tOil" aria-label="灯油余量">—</strong>
+          </div>
+        </div>
+
+        <div class="glow-row">
+          <div class="glow-head">
+            <span>荧光 <em>GLOW</em></span>
+            <b id="tGlow">— / —</b>
+          </div>
+          <div class="glow-track" role="progressbar" aria-label="荧光收集进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="glowTrack">
+            <i id="glowFill"></i>
+            <span class="glow-tick" style="left:25%" aria-hidden="true"></span>
+            <span class="glow-tick" style="left:50%" aria-hidden="true"></span>
+            <span class="glow-tick" style="left:75%" aria-hidden="true"></span>
+          </div>
+        </div>
+      </section>
+
+      <section class="guide" aria-labelledby="guideTitle">
+        <h2 id="guideTitle">守夜手记 <span>FIELD NOTES</span></h2>
+        <ol class="steps">
+          <li>
+            <span class="step-no">01</span>
+            <div><h3>左右移灯</h3><p>按 <kbd>←</kbd> <kbd>→</kbd> 或点按机身方向键，在芦苇间追上每一粒光。</p></div>
+          </li>
+          <li>
+            <span class="step-no">02</span>
+            <div><h3>接住萤火，攒满荧光</h3><p>火星、飞蛾、余烬，亮度各不相同。连续接住，下一粒的分量会成倍增长。</p></div>
+          </li>
+          <li>
+            <span class="step-no">03</span>
+            <div><h3>漏掉三粒，灯就熄了</h3><p>每漏掉一粒，灯油就少一滴。攒满当夜目标平安过夜；次日夜里，需要的光会更多。</p></div>
+          </li>
+        </ol>
+      </section>
+
+      <section class="utility" aria-label="音频与显示设置">
+        <div class="sound-row">
+          <button class="mute-btn" id="muteBtn" type="button" aria-pressed="false" aria-label="静音" title="静音">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z" fill="currentColor"/>
+              <path class="wave" d="M15 8.5c1.8 1.9 1.8 5.1 0 7M18 5.8c3.2 3.4 3.2 9 0 12.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+              <path class="slash" d="m4.5 4.5 15 15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+            <span id="muteText">声音开</span>
+          </button>
+          <label for="volume">音量</label>
+          <input id="volume" type="range" min="0" max="100" value="62" step="1" aria-label="主音量">
+          <output id="volumeOut" for="volume">62</output>
+        </div>
+        <div class="palette-row">
+          <span class="palette-label">磷光</span>
+          <div class="palettes" role="group" aria-label="选择屏幕磷光配色">
+            <button class="swatch is-active" type="button" data-palette-btn="dmg" aria-pressed="true"><i class="sw dmg"></i>苔绿</button>
+            <button class="swatch" type="button" data-palette-btn="amber" aria-pressed="false"><i class="sw amber"></i>琥珀</button>
+            <button class="swatch" type="button" data-palette-btn="lab" aria-pressed="false"><i class="sw lab"></i>实验冷白</button>
+          </div>
+          <span class="battery-note" id="batteryNote" title="浏览器会把卡带电池存档写入本地存储">◈ 自动存档</span>
+        </div>
+      </section>
+
+      <section class="keys" aria-label="键盘快捷键">
+        <div class="key-legend"><span><kbd>Z</kbd> / <kbd>J</kbd></span><b>A · 开始 / 确认</b></div>
+        <div class="key-legend"><span><kbd>↵</kbd></span><b>START · 暂停</b></div>
+        <div class="key-legend"><span><kbd>←</kbd> <kbd>→</kbd></span><b>移动</b></div>
+      </section>
+
+      <footer class="colophon">
+        <span>自制 SM83 卡带</span><span class="dot">·</span>
+        <span>自研 CPU / APU / PPU</span><span class="dot">·</span>
+        <span>零依赖离线运行</span>
+      </footer>
+    </aside>
+  </main>
+
+  <div class="sr-only" id="srStatus" role="status" aria-live="polite"></div>
+  <noscript><p class="noscript">这个游戏机需要启用 JavaScript 才能运行。卡带本体位于 build/LUMEN.gb。</p></noscript>
+
+  <script src="../src/cpu.js"></script>
+  <script src="../src/apu.js"></script>
+  <script src="../src/gb.js"></script>
+  <script src="rom-data.js"></script>
+  <script src="player.js"></script>
+</body>
+</html>

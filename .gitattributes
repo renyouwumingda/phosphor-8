@@ -1,0 +1,4 @@
+# 文本统一使用 LF，避免 Windows/Linux 检出差异造成无意义改动
+* text=auto eol=lf
+*.png binary
+*.gb binary

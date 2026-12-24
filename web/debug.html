@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07130f">
+  <meta name="description" content="PHOSPHOR–8 检修台 · 离线 Game Boy 兼容机调试器：寄存器、单步、断点、内存、图块、串口与反汇编。">
+  <title>检修台 · PHOSPHOR–8 WORKBENCH</title>
+  <link rel="stylesheet" href="debug.css">
+</head>
+<body>
+  <div class="bench-grain" aria-hidden="true"></div>
+  <header class="bench-top">
+    <a class="bench-brand" href="index.html" aria-label="返回 LUMEN 游戏机">
+      <span class="bench-mark" aria-hidden="true"><i></i></span>
+      <span class="bench-brand-text"><b>PHOSPHOR<span>–8</span></b><small>INSTRUMENT WORKBENCH / 硬件检修台</small></span>
+    </a>
+    <div class="rom-switch" role="group" aria-label="选择测试卡带">
+      <span class="switch-label">CARTRIDGE</span>
+      <button type="button" id="romDiag" class="rom-tab is-active" data-rom="diag" aria-pressed="true">
+        <i class="rom-pin"></i><span>DIAG–01</span><small>自检卡</small>
+      </button>
+      <button type="button" id="romLumen" class="rom-tab" data-rom="lumen" aria-pressed="false">
+        <i class="rom-pin"></i><span>LUMEN</span><small>游戏卡</small>
+      </button>
+    </div>
+    <div class="bench-online"><i id="benchLamp" class="lamp"></i><span id="benchState">待命 · READY</span></div>
+    <a class="exit-link" href="index.html">返回游戏机 <span aria-hidden="true">↗</span></a>
+  </header>
+
+  <main class="bench-layout">
+    <!-- ─────────────── left: processor & transport ─────────────── -->
+    <div class="stack stack-left">
+      <section class="panel cpu-panel" aria-labelledby="cpuTitle">
+        <header class="panel-head">
+          <span class="panel-index">01</span>
+          <h2 id="cpuTitle">处理器 <small>SM83 / SHARP LR35902</small></h2>
+          <span class="panel-tag">8-BIT</span>
+        </header>
+        <div class="cpu-body">
+          <div class="reg-main">
+            <div class="reg reg-pc"><span>PC</span><output id="regPC">----</output><small>PROGRAM COUNTER</small></div>
+            <div class="reg reg-sp"><span>SP</span><output id="regSP">----</output><small>STACK POINTER</small></div>
+          </div>
+          <div class="reg-grid" aria-label="通用寄存器">
+            <div class="reg"><span>A</span><output id="regA">--</output></div>
+            <div class="reg"><span>F</span><output id="regF">--</output></div>
+            <div class="reg"><span>B</span><output id="regB">--</output></div>
+            <div class="reg"><span>C</span><output id="regC">--</output></div>
+            <div class="reg"><span>D</span><output id="regD">--</output></div>
+            <div class="reg"><span>E</span><output id="regE">--</output></div>
+            <div class="reg"><span>H</span><output id="regH">--</output></div>
+            <div class="reg"><span>L</span><output id="regL">--</output></div>
+          </div>
+          <div class="flag-line" aria-label="标志位">
+            <span class="flag-label">FLAGS</span>
+            <span class="flag" id="flagZ"><b>Z</b><i></i></span>
+            <span class="flag" id="flagN"><b>N</b><i></i></span>
+            <span class="flag" id="flagH"><b>H</b><i></i></span>
+            <span class="flag" id="flagC"><b>C</b><i></i></span>
+            <span class="cpu-mode"><small>IME</small><b id="regIME">OFF</b></span>
+            <span class="cpu-mode"><small>HALT</small><b id="regHALT">NO</b></span>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel control-panel" aria-labelledby="ctlTitle">
+        <header class="panel-head">
+          <span class="panel-index">02</span>
+          <h2 id="ctlTitle">运行控制 <small>TRANSPORT</small></h2>
+          <span class="panel-tag amber" id="romLabel">DIAG-01</span>
+        </header>
+        <div class="transport">
+          <button type="button" id="runBtn" class="t-btn t-primary" aria-pressed="false"><span class="t-icon" id="runIcon" aria-hidden="true">▶</span><span><b id="runLabel">运行</b><small>RUN · F8</small></span></button>
+          <button type="button" id="stepBtn" class="t-btn"><span class="t-icon" aria-hidden="true">›</span><span><b>单步</b><small>STEP · F7</small></span></button>
+          <button type="button" id="frameBtn" class="t-btn"><span class="t-icon" aria-hidden="true">⇥</span><span><b>单帧</b><small>FRAME · F9</small></span></button>
+          <button type="button" id="resetBtn" class="t-btn danger"><span class="t-icon" aria-hidden="true">↺</span><span><b>复位</b><small>RESET</small></span></button>
+        </div>
+        <div class="break-row">
+          <label for="bpAddr">断点 <small>BREAKPOINT $</small></label>
+          <input id="bpAddr" type="text" inputmode="text" autocomplete="off" spellcheck="false" maxlength="6" placeholder="C0A1" aria-describedby="bpStatus">
+          <button type="button" id="bpSet" class="mini-btn">设断</button>
+          <button type="button" id="bpClear" class="mini-btn ghost" disabled>清除</button>
+        </div>
+        <p class="inline-readout" id="bpStatus" aria-live="polite">未设断点 · 自由运行</p>
+        <div class="counters">
+          <div><small>FRAME</small><output id="frameOut">0</output></div>
+          <div><small>T-CYCLES</small><output id="cyclesOut">0</output></div>
+          <div><small>RX BYTES</small><output id="rxOut">0</output></div>
+        </div>
+      </section>
+
+      <aside class="field-notes" aria-labelledby="notesTitle">
+        <header class="notes-head">
+          <span class="notes-mark" aria-hidden="true">※</span>
+          <h2 id="notesTitle">台边笔记 <small>FIELD NOTES · No. 09</small></h2>
+          <span class="notes-folio">P. 02</span>
+        </header>
+        <div class="notes-body">
+          <div class="note-item">
+            <span class="note-no" aria-hidden="true">Ⅰ</span>
+            <p><b>先看停机位</b><code>HALT</code> 置位后，PC 停在下一条指令；串口保留最后回显，手动清屏或复位才清空。</p>
+          </div>
+          <div class="note-item">
+            <span class="note-no" aria-hidden="true">Ⅱ</span>
+            <p><b>让断点落在执行前</b>写入一至四位十六进制地址，按 <kbd>设断</kbd>，再以 <kbd>F8</kbd> 运行；命中的是那条指令本身。</p>
+          </div>
+          <div class="note-item">
+            <span class="note-no" aria-hidden="true">Ⅲ</span>
+            <p><b>写进总线，再回读</b><kbd>POKE</kbd> 直接写当前内存页，十六进制与 ASCII 同帧刷新；调色板只换玻璃颜色。</p>
+          </div>
+          <div class="notes-rule"><span>常用键</span><i></i></div>
+          <div class="notes-keys">
+            <span><kbd>F7</kbd> 单步</span><span><kbd>F8</kbd> 运行 / 暂停</span><span><kbd>F9</kbd> 单帧</span>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- ─────────────── middle: display & serial ─────────────── -->
+    <div class="stack stack-mid">
+      <section class="panel screen-panel" aria-labelledby="screenTitle">
+        <header class="panel-head">
+          <span class="panel-index">03</span>
+          <h2 id="screenTitle">点阵示波窗 <small>PPU · 160 × 144</small></h2>
+          <div class="palette-row" role="group" aria-label="屏幕调色板">
+            <button type="button" class="pal-dot dmg is-active" data-palette="dmg" aria-label="苔绿调色板" aria-pressed="true" title="苔绿"></button>
+            <button type="button" class="pal-dot amber" data-palette="amber" aria-label="琥珀调色板" aria-pressed="false" title="琥珀"></button>
+            <button type="button" class="pal-dot lab" data-palette="lab" aria-label="实验冷白调色板" aria-pressed="false" title="实验冷白"></button>
+          </div>
+        </header>
+        <div class="screen-stage">
+          <div class="lcd-frame">
+            <span class="frame-screw s1" aria-hidden="true"></span><span class="frame-screw s2" aria-hidden="true"></span>
+            <canvas id="lcdCanvas" width="160" height="144" aria-label="模拟掌机帧缓冲"></canvas>
+            <span class="frame-screw s3" aria-hidden="true"></span><span class="frame-screw s4" aria-hidden="true"></span>
+          </div>
+          <div class="screen-caption"><i class="live-pip"></i><span>FRAMEBUFFER</span><span class="line"></span><span id="screenMode">LCD ON</span></div>
+        </div>
+      </section>
+
+      <section class="panel serial-panel" aria-labelledby="serialTitle">
+        <header class="panel-head">
+          <span class="panel-index">04</span>
+          <h2 id="serialTitle">串口电传终端 <small>LINK PORT · RX</small></h2>
+          <button type="button" id="serialClear" class="mini-btn ghost">清屏</button>
+        </header>
+        <pre id="serialOut" class="serial-out" aria-label="串口输出" aria-live="off"></pre>
+        <div class="serial-foot"><span><i></i> RX / 512 T-cycles per bit</span><span id="serialState">IDLE</span></div>
+      </section>
+    </div>
+
+    <!-- ─────────────── right: memory & tile vram ─────────────── -->
+    <div class="stack stack-right">
+      <section class="panel mem-panel" aria-labelledby="memTitle">
+        <header class="panel-head">
+          <span class="panel-index">05</span>
+          <h2 id="memTitle">存储窥镜 <small>HEX INSPECTOR</small></h2>
+          <span class="panel-tag" id="memRegion">WRAM</span>
+        </header>
+        <div class="mem-tabs" role="tablist" aria-label="存储区域">
+          <button type="button" class="mem-tab is-active" data-mem="wram" data-base="C000" role="tab" aria-selected="true">WRAM</button>
+          <button type="button" class="mem-tab" data-mem="hram" data-base="FF80" role="tab" aria-selected="false">HRAM</button>
+          <button type="button" class="mem-tab" data-mem="vram" data-base="8000" role="tab" aria-selected="false">VRAM</button>
+          <button type="button" class="mem-tab" data-mem="oam" data-base="FE00" role="tab" aria-selected="false">OAM</button>
+          <button type="button" class="mem-tab" data-mem="io" data-base="FF00" role="tab" aria-selected="false">IO</button>
+          <button type="button" class="mem-tab" data-mem="rom" data-base="0000" role="tab" aria-selected="false">ROM</button>
+        </div>
+        <form class="goto-row" id="memGoForm">
+          <label for="memAddr">地址 <small>$</small></label>
+          <input type="text" id="memAddr" maxlength="6" placeholder="C100" autocomplete="off" spellcheck="false">
+          <button type="submit" id="memGo" class="mini-btn">查看</button>
+        </form>
+        <div class="mem-dump" id="memDump" role="region" aria-label="内存十六进制内容" tabindex="0"></div>
+        <div class="poke-row">
+          <label for="pokeAddr">写入 <small>POKE $</small></label>
+          <input id="pokeAddr" type="text" maxlength="6" placeholder="C010" autocomplete="off" spellcheck="false" aria-label="写入地址">
+          <span class="arrow-sep">←</span>
+          <input id="pokeVal" type="text" maxlength="3" placeholder="5A" autocomplete="off" spellcheck="false" aria-label="写入字节">
+          <button type="button" id="pokeBtn" class="mini-btn amber-btn">POKE</button>
+        </div>
+        <p class="inline-readout" id="pokeStatus" aria-live="polite">写一字节到当前总线，立即回读。</p>
+      </section>
+
+      <section class="panel tiles-panel" aria-labelledby="tilesTitle">
+        <header class="panel-head">
+          <span class="panel-index">06</span>
+          <h2 id="tilesTitle">图块底片 <small>VRAM TILES · 384</small></h2>
+          <span class="panel-tag">2BPP</span>
+        </header>
+        <div class="tiles-wrap">
+          <canvas id="tileCanvas" width="256" height="96" aria-label="VRAM 图块总览，32 列 12 行"></canvas>
+          <div class="tiles-scale"><span>$8000</span><span>32 × 12 tiles · 8 × 8 px</span><span>$97FF</span></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ─────────────── bottom: live disassembly & execution trace ─────────────── -->
+    <section class="panel disasm-panel" aria-labelledby="disTitle">
+      <header class="panel-head">
+        <span class="panel-index">07</span>
+        <h2 id="disTitle">当前反汇编 <small>DISASSEMBLY FROM PC</small></h2>
+        <span class="panel-tag amber">LIVE</span>
+      </header>
+      <div id="disList" class="dis-list" aria-label="从当前程序计数器开始的反汇编"></div>
+    </section>
+
+    <section class="panel trace-panel" aria-labelledby="traceTitle">
+      <header class="panel-head">
+        <span class="panel-index">08</span>
+        <h2 id="traceTitle">指令轨迹 <small>EXECUTION RING</small></h2>
+        <span class="panel-tag" id="traceCount">0 / 64</span>
+      </header>
+      <div id="traceList" class="trace-list" aria-label="最近执行的指令"></div>
+    </section>
+  </main>
+
+  <footer class="bench-foot">
+    <p><b>SCOPE.</b> 可运行的分步实验机：扫描线级 PPU、MBC1、串口、定时器与中断。CPU 自检由卡带 <b>DIAG–01</b> 在本机逐项执行；这不是通过 Blargg 全量认证的硬件级模拟器，显存/时序精度边界见 <a href="../README.md">README</a>。快捷键 <kbd>F7</kbd> 单步 · <kbd>F8</kbd> 运行/暂停 · <kbd>F9</kbd> 单帧。</p>
+    <span class="bench-serial">PHOSPHOR–8 · MODEL WB–01 · 100% OFFLINE</span>
+  </footer>
+
+  <script src="../src/cpu.js"></script>
+  <script src="../src/apu.js"></script>
+  <script src="../src/gb.js"></script>
+  <script src="rom-data.js"></script>
+  <script src="diag-rom-data.js"></script>
+  <script src="debug.js"></script>
+</body>
+</html>
