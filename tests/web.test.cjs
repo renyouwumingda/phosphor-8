@@ -13,10 +13,11 @@ const net = require('net');
 const os = require('os');
 const path = require('path');
 const { pathToFileURL } = require('url');
+const { findChrome } = require('./chrome-path.cjs');
 
 const ROOT = path.resolve(__dirname, '..');
 const PAGE = pathToFileURL(path.join(ROOT, 'web', 'index.html')).href;
-const CHROME = process.env.CHROME_PATH || 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
+const CHROME = findChrome();
 const SHOT_DIR = process.env.LUMEN_SHOT_DIR || '';
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 

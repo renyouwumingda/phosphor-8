@@ -14,3 +14,6 @@ Thumbs.db
 # 浏览器测试临时配置与截图输出（docs/shots/ 里的交付截图仍入库）
 .tmp/
 tests/.tmp/
+
+# 从标签生成的本地发布附件（上传 GitHub Release，不写入源码历史）
+release/
